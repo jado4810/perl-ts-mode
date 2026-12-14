@@ -1,13 +1,15 @@
 ;;; perl-ts-mode.el --- Another Major mode for Perl -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2025 Pranshu Sharma
+;; Copyright (C) 2026 Shun-ichi Tahara
 
 ;; Author: Pranshu Sharma <pranshu@bauherren.ovh>
+;;         Shun-ichi Tahara <jado@flowernet.gr.jp>
 ;; Created: 2025, Jan
 ;; Keywords: languages, Perl
 ;; Package-Requires: ((emacs "30.1"))
 ;; Version: 1.1.0
-;; URL: https://hg.sr.ht/~pranshu/perl-ts-mode
+;; URL: https://github.com/jado4810/perl-ts-mode
 
 ;; This program is free software; you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
