@@ -23,7 +23,7 @@ NOTE: It had been forked from [https://hg.sr.ht/~pranshu/perl-ts-mode](https://h
 
 ## Customize
 
-It looks the following configuration variables derived from cperl-mode
+It looks the following configuration variables derived from cperl-mode:
 * `cperl-indent-level`
 * `cperl-contiued-statement-offset`
 * `cperl-close-paren-offset`
