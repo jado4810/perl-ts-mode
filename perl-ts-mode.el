@@ -510,6 +510,7 @@ Takes all the relevent commands from `cperl-mode'."
   "C-c C-h p" 'cperl-perldoc
   "C-c C-h P" 'cperl-perldoc-at-point)
 
+;;;###autoload
 (define-derived-mode perl-ts-mode prog-mode "PTS"
   :abbrev-table cperl-mode-abbrev-table
   :syntax-table perl-ts-syntax-table
