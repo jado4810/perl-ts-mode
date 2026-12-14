@@ -54,9 +54,9 @@
 (defcustom perl-ts-font-lock-level 4
   "Level of font lock, 1 for minimum highlghting and 4 for maximum."
   :type '(choice (const :tag "Minimal Highlighting" 1)
-		 (const :tag "Low Highlighting" 2)
-		 (const :tag "High Highlighting" 3)
-		 (const :tag "Maximum Highlighting" 4)))
+                 (const :tag "Low Highlighting" 2)
+                 (const :tag "High Highlighting" 3)
+                 (const :tag "Maximum Highlighting" 4)))
 
 (defun perl-ts-str-to-list (str)
   "Converts a space seperated string(s) to an array.
@@ -69,18 +69,18 @@ Argument STR is either a string, or a list of strings."
 (defvar perl-ts-syntax-table
   (eval-when-compile
     (let ((table (make-syntax-table))
-	  (syntax-list
-	   '(("." ?/ ?* ?+ ?- ?= ?% ?< ?> ?&)
-	     ("\\"  ?$ ?\\)
-	     ("\"" ?' ?`)
-	     ("." ?|)
-	     ("<" ?#)
-	     (">" ?\n)
-	     ("_" ?:))))
+          (syntax-list
+           '(("." ?/ ?* ?+ ?- ?= ?% ?< ?> ?&)
+             ("\\"  ?$ ?\\)
+             ("\"" ?' ?`)
+             ("." ?|)
+             ("<" ?#)
+             (">" ?\n)
+             ("_" ?:))))
       ;; The defaults are mostly fine
       (dolist (ls syntax-list table)
-	(dolist (char (cdr ls))
-	  (modify-syntax-entry char (car ls) table)))))
+        (dolist (char (cdr ls))
+          (modify-syntax-entry char (car ls) table)))))
   "Syntax table for perl.")
 
 (defvar perl-ts-main-keywords
@@ -91,7 +91,7 @@ Argument STR is either a string, or a list of strings."
 
 (defvar perl-ts-special-operators
   (vconcat (split-string
-	    "x or and eq ne cmp lt le ge gt isa"))
+            "x or and eq ne cmp lt le ge gt isa"))
   "Special operator faces for perl.")
 
 (defvar perl-ts-non-overidable
@@ -137,8 +137,8 @@ Argument STR is either a string, or a list of strings."
   "Put FACE on NODE."
   (and node
        (put-text-property (treesit-node-start node)
-			  (treesit-node-end node)
-			  'face face)))
+                          (treesit-node-end node)
+                          'face face)))
 
 (defun perl-ts-fontify-function (node &rest _)
   "Fontify perl function name at NODE."
@@ -153,24 +153,24 @@ Argument STR is either a string, or a list of strings."
 (defun perl-ts-highlight-regex (node &rest _)
   "Function that highlights regex ranging from NODE."
   (let ((start (treesit-node-start node))
-	(end (treesit-node-end node)))
+        (end (treesit-node-end node)))
     ;; To do this most efficiantly, we will go char by char
     (save-excursion
       (goto-char start)
       (while (< (point) end)
-	;; `thing-at-point' doesn't accept char argument
-	;; We need 1 char lookahead
-	(put-text-property
-	 (point)
-	 (1+ (point))
-	 'face
-	 (pcase (car (string-to-list
-		      (buffer-substring-no-properties (point) (+ 1 (point)))))
-	   ((or ?\[ ?\] ?^ ?$) 'font-lock-function-name-face)
-	   ((or ?\( ?\)) 'font-lock-keyword-face)
-	   ((or ?* ?\\ ?+) 'font-lock-builtin-face)
-	   (_ 'font-lock-regexp-face)))
-	(forward-char 1)))))
+        ;; `thing-at-point' doesn't accept char argument
+        ;; We need 1 char lookahead
+        (put-text-property
+         (point)
+         (1+ (point))
+         'face
+         (pcase (car (string-to-list
+                      (buffer-substring-no-properties (point) (+ 1 (point)))))
+           ((or ?\[ ?\] ?^ ?$) 'font-lock-function-name-face)
+           ((or ?\( ?\)) 'font-lock-keyword-face)
+           ((or ?* ?\\ ?+) 'font-lock-builtin-face)
+           (_ 'font-lock-regexp-face)))
+        (forward-char 1)))))
 
 ;; Wow, the indenting was simpler than I expected.  I am still have
 ;; trauma from haskell-ts-mode.
@@ -181,27 +181,26 @@ Argument STR is either a string, or a list of strings."
      ;; We want indenting like:
      ;; my ($a,
      ;;     $b) = @_
-     
+
      ((lambda (node parent _)
-	(and (string= "variable_declaration" (treesit-node-type parent))
-	     (treesit-node-prev-sibling node t)))
+        (and (string= "variable_declaration" (treesit-node-type parent))
+             (treesit-node-prev-sibling node t)))
       prev-sibling 0)
 
      ((parent-is "list_expression\\|anonymous_hash_expression") parent 0)
 
      ((node-is "}") standalone-parent 0)
      ((node-is ")") standalone-parent 2)
-     
+
      ;; Don't indent.
      ((parent-is "heredoc_content\\|string_content") (lambda (_ _ bol) bol) 0)
 
      ((node-is "'\\|\"") column-0 0)
-     
-     
+
      ((parent-is "block") standalone-parent 2)
 
      ((parent-is "binary_expression") standalone-parent 2)
-     
+
      (catch-all parent 2))))
 
 (defun perl-ts-highlight-hash (node &rest _)
@@ -217,21 +216,21 @@ Argument STR is either a string, or a list of strings."
   (seq-let (letter content)
       (treesit-node-children node t)
     (put-text-property (treesit-node-start letter)
-		       (treesit-node-end letter)
-		       'face
-		       'font-lock-doc-markup-face)
+                       (treesit-node-end letter)
+                       'face
+                       'font-lock-doc-markup-face)
     (when-let*
-	((prop (pcase (string-to-char (treesit-node-text letter))
-		 (?B 'bold)
-		 (?I 'italic)
-		 (?L 'link)
-		 ;; We could do code injection for "C"
-		 ((or ?F ?C) 'default)
-		 (_ nil))))
+        ((prop (pcase (string-to-char (treesit-node-text letter))
+                 (?B 'bold)
+                 (?I 'italic)
+                 (?L 'link)
+                 ;; We could do code injection for "C"
+                 ((or ?F ?C) 'default)
+                 (_ nil))))
       (put-text-property (treesit-node-start content)
-			 (treesit-node-end content)
-			 'face
-			 prop))))
+                         (treesit-node-end content)
+                         'face
+                         prop))))
 
 (defvar perl-ts-font-lock
   (treesit-font-lock-rules
@@ -240,13 +239,13 @@ Argument STR is either a string, or a list of strings."
    ;; We will leave globs out from here as they aren't supported
    ;; properly here.
    `((use_statement "use" @font-lock-keyword-face
-		    :anchor (_) @font-lock-function-name-face)
+                    :anchor (_) @font-lock-function-name-face)
      (require_expression "require" @font-lock-keyword-face
-			 :anchor (_) @font-lock-function-name-face)
+                         :anchor (_) @font-lock-function-name-face)
      (phaser_statement
       phase: _ @font-lock-keyword-face)
      (package_statement "package" @font-lock-keyword-face
-			:anchor (_) @font-lock-function-name-face)
+                        :anchor (_) @font-lock-function-name-face)
      ;; Undefs are handeled weirdly by the grammer.
      (undef_expression "undef" @cperl-nonoverridable-face)
      ,perl-ts-special-operators @font-lock-type-face
@@ -290,14 +289,14 @@ Argument STR is either a string, or a list of strings."
      (array_element_expression
       (container_variable) @cperl-array-face)
      (hash_element_expression hash: (_)
-			      @cperl-hash-face)
+                              @cperl-hash-face)
      (slice_container_variable) @cperl-hash-face
      (arraylen) @cperl-array-face)
    :language 'perl
    :feature 'intorpolated
    :override t
    '((string_content (scalar) @font-lock-variable-name-face
-		     (array) @cperl-array-face))
+                     (array) @cperl-array-face))
    :language 'perl
    ;; needed since heredoc end overlaps with string_literal
    :override t
@@ -327,7 +326,7 @@ Argument STR is either a string, or a list of strings."
    :language 'perl
    :feature 'class
    '((class_statement "class" @font-lock-keyword-face
-		      name: (_) @font-lock-function-name-face)
+                      name: (_) @font-lock-function-name-face)
      (method_declaration_statement
       "method" @font-lock-keyword-face
       name: (_) @font-lock-function-name-face)
@@ -354,9 +353,9 @@ Argument STR is either a string, or a list of strings."
 (defun perl-ts-function-name (node)
   "Highlight the function name at NODE accordingly."
   (while (and
-	  node
-	  (not (string= "subroutine_declaration_statement"
-			(treesit-node-type node))))
+          node
+          (not (string= "subroutine_declaration_statement"
+                        (treesit-node-type node))))
     (setq node (treesit-node-parent node)))
   (and node
        (treesit-node-text (treesit-node-child-by-field-name node "name") t)))
@@ -364,57 +363,57 @@ Argument STR is either a string, or a list of strings."
 (defun perl-ts-imenu-create-index ()
   "Creates the imenu index for perl."
   (let* ((main "(main)")
-	 mainn
-	 (mainp (treesit-node-parent (treesit-node-at 1))))
+         mainn
+         (mainp (treesit-node-parent (treesit-node-at 1))))
     ;; `n' is either a package or function name
     (save-excursion
       (seq-filter
        #'identity
        (append
-	(mapcar
-	 (pcase-lambda (`(,name . ,node))
-	   (if (eq 'package name)
-	       (prog1 nil
-		 (setq main (treesit-node-text node t))
-		 (setq mainn (treesit-node-parent node))
-		 (setq mainp (treesit-node-parent mainn)))
-	     (let ((parent (treesit-node-parent
-			    (treesit-node-parent node))))
-	       (when (or (equal mainp parent)
-			 (equal mainn (treesit-node-parent
-				       parent)))
-		 ;; Must not be a lexical funciton
-		 (cons (concat main "::" (treesit-node-text node))
-		       (progn (goto-char (treesit-node-start node))
-			      (point-marker)))))))
-	 (treesit-query-capture
-	  treesit-primary-parser
-	  '((package_statement name: (_) @package)
-	    (subroutine_declaration_statement
-	     name: (_) @name))))
-	(apply #'append
-	       (mapcar
-		(lambda (class_node)
-		  (let ((cname (treesit-node-text
-				(treesit-node-child-by-field-name (cdr class_node) "name")
-				t)))
-		    (mapcar
-		     (lambda (node)
-		       (cons
-			(concat cname "::"
-				(treesit-node-text (cdr node)))
-			(progn
-			  (goto-char
-			   (treesit-node-start (cdr node)))
-			  (point-marker))))
-		     (treesit-query-capture
-		      (cdr class_node)
-		      '((subroutine_declaration_statement
-			 name: (_) @sub_name)
-			(method_declaration_statement
-			 name: (_) @method_name))))))
-		(treesit-query-capture treesit-primary-parser
-				       '((class_statement) @class)))))))))
+        (mapcar
+         (pcase-lambda (`(,name . ,node))
+           (if (eq 'package name)
+               (prog1 nil
+                 (setq main (treesit-node-text node t))
+                 (setq mainn (treesit-node-parent node))
+                 (setq mainp (treesit-node-parent mainn)))
+             (let ((parent (treesit-node-parent
+                            (treesit-node-parent node))))
+               (when (or (equal mainp parent)
+                         (equal mainn (treesit-node-parent
+                                       parent)))
+                 ;; Must not be a lexical funciton
+                 (cons (concat main "::" (treesit-node-text node))
+                       (progn (goto-char (treesit-node-start node))
+                              (point-marker)))))))
+         (treesit-query-capture
+          treesit-primary-parser
+          '((package_statement name: (_) @package)
+            (subroutine_declaration_statement
+             name: (_) @name))))
+        (apply #'append
+               (mapcar
+                (lambda (class_node)
+                  (let ((cname (treesit-node-text
+                                (treesit-node-child-by-field-name (cdr class_node) "name")
+                                t)))
+                    (mapcar
+                     (lambda (node)
+                       (cons
+                        (concat cname "::"
+                                (treesit-node-text (cdr node)))
+                        (progn
+                          (goto-char
+                           (treesit-node-start (cdr node)))
+                          (point-marker))))
+                     (treesit-query-capture
+                      (cdr class_node)
+                      '((subroutine_declaration_statement
+                         name: (_) @sub_name)
+                        (method_declaration_statement
+                         name: (_) @method_name))))))
+                (treesit-query-capture treesit-primary-parser
+                                       '((class_statement) @class)))))))))
 
 (defun perl-ts-sexp (node)
   "Returns non-nil when NODE is a sexp."
@@ -425,14 +424,14 @@ Argument STR is either a string, or a list of strings."
       ;; makes navigation annoying.  Plus sentence commands already
       ;; exist to work on these statements.
       (string-match (regexp-opt
-		     (cons "expression_statement"
-			   (split-string "[{(;)}]" "" t)))
-		    type
-		    0 t)
+                     (cons "expression_statement"
+                           (split-string "[{(;)}]" "" t)))
+                    type
+                    0 t)
       (string= "expression_statement"
-	       (treesit-node-type (treesit-node-parent node)))
+               (treesit-node-type (treesit-node-parent node)))
       (and (string= "operator" (treesit-node-field-name node))
-	   (= 1 (length (treesit-node-text node t))))))))
+           (= 1 (length (treesit-node-text node t))))))))
 
 (defvar perl-ts-thing-settings
   `((perl
@@ -442,11 +441,11 @@ Argument STR is either a string, or a list of strings."
      ;; operator is a sexp, while the small pluses should not be
      (sexp perl-ts-sexp)
      (string (or "string_content"
-		 "heredoc_content"))
+                 "heredoc_content"))
      (text (or "comment"
-	       "string_content"
-	       "heredoc_content"
-	       "pod")))
+               "string_content"
+               "heredoc_content"
+               "pod")))
     (pod
      (sentence "command_paragraph")
      (sexp ".*")
@@ -457,16 +456,16 @@ Argument STR is either a string, or a list of strings."
   "Matches a comment NODE that starts with multiple hashes."
   (let ((gp (treesit-node-parent (treesit-node-parent node))))
     (and (or (not gp)
-	     (member (treesit-node-type gp)
-		     '("class_statement" "package_statement")))
-	 (if (string= (treesit-node-type node) "comment")
-	     (string= "###" (substring (treesit-node-text node t) 0 3))
-	   t))))
+             (member (treesit-node-type gp)
+                     '("class_statement" "package_statement")))
+         (if (string= (treesit-node-type node) "comment")
+             (string= "###" (substring (treesit-node-text node t) 0 3))
+           t))))
 
 (defun perl-ts-language-at-point (point)
   "Return language at POINT."
   (if (string= "pod"
-	       (treesit-node-type (treesit-node-at point 'perl)))
+               (treesit-node-type (treesit-node-at point 'perl)))
       'pod
     'perl))
 
@@ -477,10 +476,10 @@ ARG is the same as in `forward-sentence'.  This function is a wrapper
 around `treesit-forward-sentence'."
   (if (> arg 0)
       (dotimes (_ arg)
-	(treesit-forward-sentence 1)
-	(while-let ((char (buffer-substring-no-properties (point) (+ (point) 1)))
-		    ((member char '(" " "\t" ";"))))
-	  (forward-char 1)))
+        (treesit-forward-sentence 1)
+        (while-let ((char (buffer-substring-no-properties (point) (+ (point) 1)))
+                    ((member char '(" " "\t" ";"))))
+          (forward-char 1)))
     (treesit-forward-sentence arg)))
 
 (defun perl-ts-outline-level ()
@@ -518,65 +517,65 @@ Takes all the relevent commands from `cperl-mode'."
   :syntax-table perl-ts-syntax-table
   "Major mode for perl powered by tree-sitter."
   (unless (and (treesit-ready-p 'perl)
-	       (treesit-ready-p 'pod))
+               (treesit-ready-p 'pod))
     (error "Grammer for perl or pod is not available"))
   (setq-local cperl-electric-keywords t)
   (setq-local electric-pair-pairs
-	      '((?\" . ?\") (?\' . ?\') (?\" . ?\")
-		(?\[ . ?\]) (?\{ . ?\}) (?\( . ?\))))
+              '((?\" . ?\") (?\' . ?\') (?\" . ?\")
+                (?\[ . ?\]) (?\{ . ?\}) (?\( . ?\))))
   (setq-local treesit-language-at-point-function 'perl-ts-language-at-point)
   ;; We can't use the treesitter interface of imenu because of perl's
   ;; package class system where it is hard to tell which class
   ;; function is in.
   (setq-local imenu-create-index-function 'perl-ts-imenu-create-index)
   (setq-local treesit-defun-type-regexp
-	      "subroutine_declaration_statement\\|method_declaration_statement")
+              "subroutine_declaration_statement\\|method_declaration_statement")
   (setq-local treesit-font-lock-level perl-ts-font-lock-level)
   (setq-local treesit-thing-settings perl-ts-thing-settings)
   (setq-local treesit-defun-name-function 'perl-ts-function-name)
   (setq-local treesit-outline-predicate
-	      (cons
-	       (concat "\\`"
-		       (regexp-opt '("class_statement"
-				     "method_declaration_statement"
-				     "subroutine_declaration_statement"
-				     "package_statement"
-				     "pod"
-				     "comment")
-				   t)
-		       "\\'")
-	       'perl-ts-outline-acceptable))
+              (cons
+               (concat "\\`"
+                       (regexp-opt '("class_statement"
+                                     "method_declaration_statement"
+                                     "subroutine_declaration_statement"
+                                     "package_statement"
+                                     "pod"
+                                     "comment")
+                                   t)
+                       "\\'")
+               'perl-ts-outline-acceptable))
   (setq-local comment-start "#")
   ;; EXTREMLY delicate
   (setq-local font-lock-defaults nil
-	      treesit-primary-parser (treesit-parser-create 'perl)
-	      treesit-font-lock-settings perl-ts-font-lock
-	      treesit-font-lock-feature-list perl-ts-font-lock-feature-list
-	      treesit-simple-indent-rules perl-ts-indent-settings)
+              treesit-primary-parser (treesit-parser-create 'perl)
+              treesit-font-lock-settings perl-ts-font-lock
+              treesit-font-lock-feature-list perl-ts-font-lock-feature-list
+              treesit-simple-indent-rules perl-ts-indent-settings)
   (treesit-parser-create 'pod)
   (let ((args '(:host perl
-		      :embed perl
-		      :local t
-		      ((substitution_regexp
-			(replacement) @cap
-			(substitution_regexp_modifiers) @_mod
-			(:match ".*e.*" @_mod)))
-		      :embed pod
-		      :host perl
-		      ((pod) @capture))))
+                      :embed perl
+                      :local t
+                      ((substitution_regexp
+                        (replacement) @cap
+                        (substitution_regexp_modifiers) @_mod
+                        (:match ".*e.*" @_mod)))
+                      :embed pod
+                      :host perl
+                      ((pod) @capture))))
     (setq-local treesit-range-settings
-		(apply
-		 #'treesit-range-rules
-		 (if perl-ts-highlight-verbatim
-		     (append args
-			     '(:host pod
-				     :embed perl
-				     :local t
-				     ((verbatim_paragraph (content) @cap))))
-		   args))))
+                (apply
+                 #'treesit-range-rules
+                 (if perl-ts-highlight-verbatim
+                     (append args
+                             '(:host pod
+                                     :embed perl
+                                     :local t
+                                     ((verbatim_paragraph (content) @cap))))
+                   args))))
   (treesit-major-mode-setup)
   (setq-local outline-level #'perl-ts-outline-level
-	      forward-sentence-function #'perl-ts-forward-sentence))
+              forward-sentence-function #'perl-ts-forward-sentence))
 
 (provide 'perl-ts-mode)
 
