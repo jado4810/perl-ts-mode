@@ -512,7 +512,7 @@ Takes all the relevent commands from `cperl-mode'."
   "C-c C-h P" 'cperl-perldoc-at-point)
 
 ;;;###autoload
-(define-derived-mode perl-ts-mode prog-mode "PTS"
+(define-derived-mode perl-ts-mode prog-mode "Perl"
   :abbrev-table cperl-mode-abbrev-table
   :syntax-table perl-ts-syntax-table
   "Major mode for perl powered by tree-sitter."
