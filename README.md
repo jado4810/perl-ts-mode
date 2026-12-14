@@ -11,7 +11,11 @@ NOTE: It had been forked from [https://hg.sr.ht/~pranshu/perl-ts-mode](https://h
     * [https://github.com/tree-sitter-perl/tree-sitter-pod](https://github.com/tree-sitter-perl/tree-sitter-pod)
 * Add setup on your init.el, put below to run in load-time, or in `after-init-hook`
     ```elisp:init.el
+    (autoload 'perl-ts-mode "perl-ts-mode"
+      "Major mode for editing Perl code using tree-sitter." t)
+
     (add-to-list 'treesit-major-mode-remap-alist '(perl-mode . perl-ts-mode))
+
     (setopt treesit-enabled-modes
       ;; Put other treesit derived modes to use
       '(... perl-ts-mode))

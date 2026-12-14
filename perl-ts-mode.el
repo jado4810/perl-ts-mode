@@ -547,11 +547,11 @@ Takes all the relevent commands from `cperl-mode'."
                'perl-ts-outline-acceptable))
   (setq-local comment-start "#")
   ;; EXTREMLY delicate
-  (setq-local font-lock-defaults nil
-              treesit-primary-parser (treesit-parser-create 'perl)
-              treesit-font-lock-settings perl-ts-font-lock
-              treesit-font-lock-feature-list perl-ts-font-lock-feature-list
-              treesit-simple-indent-rules (perl-ts-indent-settings))
+  (setq-local font-lock-defaults nil)
+  (setq-local treesit-primary-parser (treesit-parser-create 'perl))
+  (setq-local treesit-font-lock-settings perl-ts-font-lock)
+  (setq-local treesit-font-lock-feature-list perl-ts-font-lock-feature-list)
+  (setq-local treesit-simple-indent-rules (perl-ts-indent-settings))
   (treesit-parser-create 'pod)
   (let ((args '(:host perl
                       :embed perl
@@ -573,9 +573,17 @@ Takes all the relevent commands from `cperl-mode'."
                                      :local t
                                      ((verbatim_paragraph (content) @cap))))
                    args))))
-  (treesit-major-mode-setup)
-  (setq-local outline-level #'perl-ts-outline-level
-              forward-sentence-function #'perl-ts-forward-sentence))
+
+  (setq-local outline-level #'perl-ts-outline-level)
+  (setq-local forward-sentence-function #'perl-ts-forward-sentence)
+  (treesit-major-mode-setup))
+
+(derived-mode-add-parents 'perl-ts-mode '(cperl-mode))
+
+;;;###autoload
+(when (boundp 'treesit-major-mode-remap-alist)
+  (add-to-list 'treesit-major-mode-remap-alist
+               '(perl-mode . perl-ts-mode)))
 
 (provide 'perl-ts-mode)
 
