@@ -17,6 +17,24 @@ NOTE: It had been forked from [https://hg.sr.ht/~pranshu/perl-ts-mode](https://h
       '(... perl-ts-mode))
     ```
 
+## Customize
+
+It looks the following configuration variables derived from cperl-mode
+* `cperl-indent-level`
+* `cperl-contiued-statement-offset`
+* `cperl-close-paren-offset`
+
+To change values, just cutomize them or setq in load-time or in `perl-ts-mode-hook` (not `cperl-mode-hook`).
+
+```elisp:init.el
+(add-hook 'perl-ts-mode-hook
+  (lambda ()
+    (setq cperl-indent-level 4)
+    (setq cperl-continued-statement-offset 4)
+    (setq cperl-close-paren-offset -4)
+    ))
+```
+
 ## For further information
 
 See also original readme on [https://hg.sr.ht/~pranshu/perl-ts-mode/browse/README.md](https://hg.sr.ht/~pranshu/perl-ts-mode/browse/README.md).

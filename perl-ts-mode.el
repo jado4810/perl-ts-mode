@@ -172,9 +172,8 @@ Argument STR is either a string, or a list of strings."
            (_ 'font-lock-regexp-face)))
         (forward-char 1)))))
 
-;; Wow, the indenting was simpler than I expected.  I am still have
-;; trauma from haskell-ts-mode.
-(defvar perl-ts-indent-settings
+;; lazy evaluation to derive indent params from cperl-mode
+(defun perl-ts-indent-settings ()
   `((perl
      ((parent-is "source_file") column-0 0)
 
@@ -190,18 +189,19 @@ Argument STR is either a string, or a list of strings."
      ((parent-is "list_expression\\|anonymous_hash_expression") parent 0)
 
      ((node-is "}") standalone-parent 0)
-     ((node-is ")") standalone-parent 2)
+     ((node-is ")") standalone-parent
+      ,(+ cperl-close-paren-offset cperl-indent-level))
 
      ;; Don't indent.
      ((parent-is "heredoc_content\\|string_content") (lambda (_ _ bol) bol) 0)
 
      ((node-is "'\\|\"") column-0 0)
 
-     ((parent-is "block") standalone-parent 2)
+     ((parent-is "block") standalone-parent cperl-indent-level)
 
-     ((parent-is "binary_expression") standalone-parent 2)
+     ((parent-is "binary_expression") standalone-parent cperl-indent-level)
 
-     (catch-all parent 2))))
+     (catch-all parent cperl-continued-statement-offset))))
 
 (defun perl-ts-highlight-hash (node &rest _)
   "Highlight the perl hash at NODE."
@@ -551,7 +551,7 @@ Takes all the relevent commands from `cperl-mode'."
               treesit-primary-parser (treesit-parser-create 'perl)
               treesit-font-lock-settings perl-ts-font-lock
               treesit-font-lock-feature-list perl-ts-font-lock-feature-list
-              treesit-simple-indent-rules perl-ts-indent-settings)
+              treesit-simple-indent-rules (perl-ts-indent-settings))
   (treesit-parser-create 'pod)
   (let ((args '(:host perl
                       :embed perl
