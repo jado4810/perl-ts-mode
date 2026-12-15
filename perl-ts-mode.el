@@ -172,6 +172,27 @@ Argument STR is either a string, or a list of strings."
            (_ 'font-lock-regexp-face)))
         (forward-char 1)))))
 
+(defun perl-ts-doc-markup (node &rest _)
+  "Markup special markup in NODE constructs for POD."
+  (seq-let (letter content)
+      (treesit-node-children node t)
+    (put-text-property (treesit-node-start letter)
+                       (treesit-node-end letter)
+                       'face
+                       'font-lock-doc-markup-face)
+    (when-let*
+        ((prop (pcase (string-to-char (treesit-node-text letter))
+                 (?B 'bold)
+                 (?I 'italic)
+                 (?L 'link)
+                 ;; We could do code injection for "C"
+                 ((or ?F ?C) 'default)
+                 (_ nil))))
+      (put-text-property (treesit-node-start content)
+                         (treesit-node-end content)
+                         'face
+                         prop))))
+
 ;; lazy evaluation to derive indent params from cperl-mode
 (defun perl-ts-indent-settings ()
   `((perl
@@ -202,27 +223,6 @@ Argument STR is either a string, or a list of strings."
      ((parent-is "binary_expression") standalone-parent cperl-indent-level)
 
      (catch-all parent cperl-continued-statement-offset))))
-
-(defun perl-ts-doc-markup (node &rest _)
-  "Markup special markup in NODE constructs for POD."
-  (seq-let (letter content)
-      (treesit-node-children node t)
-    (put-text-property (treesit-node-start letter)
-                       (treesit-node-end letter)
-                       'face
-                       'font-lock-doc-markup-face)
-    (when-let*
-        ((prop (pcase (string-to-char (treesit-node-text letter))
-                 (?B 'bold)
-                 (?I 'italic)
-                 (?L 'link)
-                 ;; We could do code injection for "C"
-                 ((or ?F ?C) 'default)
-                 (_ nil))))
-      (put-text-property (treesit-node-start content)
-                         (treesit-node-end content)
-                         'face
-                         prop))))
 
 (defvar perl-ts-font-lock
   (treesit-font-lock-rules
