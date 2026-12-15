@@ -224,7 +224,7 @@ Argument STR is either a string, or a list of strings."
 
      (catch-all parent cperl-continued-statement-offset))))
 
-(defvar perl-ts-font-lock
+(defun perl-ts-font-lock ()
   (treesit-font-lock-rules
    :language 'perl
    :feature 'keywords
@@ -543,7 +543,7 @@ Takes all the relevent commands from `cperl-mode'."
   ;; EXTREMLY delicate
   (setq-local font-lock-defaults nil)
   (setq-local treesit-primary-parser (treesit-parser-create 'perl))
-  (setq-local treesit-font-lock-settings perl-ts-font-lock)
+  (setq-local treesit-font-lock-settings (perl-ts-font-lock))
   (setq-local treesit-font-lock-feature-list perl-ts-font-lock-feature-list)
   (setq-local treesit-simple-indent-rules (perl-ts-indent-settings))
   (treesit-parser-create 'pod)
