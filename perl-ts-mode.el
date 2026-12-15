@@ -42,25 +42,26 @@
 (defvar treesit-primary-parser)
 
 (defgroup perl-ts nil
-  "Major mode for editing perl files."
+  "Major mode for editing Perl."
   :group 'languages
   :prefix "perl-ts-")
 
 (defcustom perl-ts-highlight-verbatim t
   "Use font lock inside the verbatim.
-`perl-ts-mode' will need to be reloaded if this changed."
+Note that `perl-ts-mode' need to be reloaded after changing this value."
   :type 'boolean)
 
 (defcustom perl-ts-font-lock-level 4
-  "Level of font lock, 1 for minimum highlghting and 4 for maximum."
+  "Decoration level to be used by `perl-ts-mode'.
+See also `treesit-font-lock-level' for more details."
   :type '(choice (const :tag "Minimal Highlighting" 1)
                  (const :tag "Low Highlighting" 2)
                  (const :tag "High Highlighting" 3)
                  (const :tag "Maximum Highlighting" 4)))
 
 (defun perl-ts-str-to-list (str)
-  "Converts a space seperated string(s) to an array.
-Argument STR is either a string, or a list of strings."
+  "Converts space seperated STR to array.
+STR is string or list of strings."
   (split-string
    (if (listp str)
        (mapconcat (lambda (s) (concat s " ")) str)
@@ -81,20 +82,20 @@ Argument STR is either a string, or a list of strings."
       (dolist (ls syntax-list table)
         (dolist (char (cdr ls))
           (modify-syntax-entry char (car ls) table)))))
-  "Syntax table for perl.")
+  "Syntax table used in `perl-ts-mode'.")
 
 (defvar perl-ts-main-keywords
   (vconcat
    (perl-ts-str-to-list
     "return if elsif else unless while do for foreach local my our field"))
-  "Primary keywords for perl.")
+  "Primary keywords for `perl-ts-mode'.")
 
 (defvar perl-ts-special-operators
   (vconcat (split-string
             "x or and eq ne cmp lt le ge gt isa"))
-  "Special operator faces for perl.")
+  "Special operators for `perl-ts-mode'.")
 
-(defvar perl-ts-non-overidable
+(defvar perl-ts-nonoverridable-keywords
   (concat
    "\\`"
    (regexp-opt
@@ -108,10 +109,9 @@ Argument STR is either a string, or a list of strings."
        "tied try unless unshift untie"))
     t)
    "\\'")
-  "Functions cannot be overriden in perl.")
+  "Non-overridable keywords for `perl-ts-mode'.")
 
-;; These keywords don't exist in the grammer, but are inbuilt
-(defvar perl-ts-keywords
+(defvar perl-ts-builtin-functions
   (concat
    "\\`"
    (regexp-opt
@@ -131,27 +131,27 @@ Argument STR is either a string, or a list of strings."
        "system syswrite tell time times truncate unlink unpack utime values vec"
        "wait waitpid wantarray warn"))
     t)
-   "\\'"))
+   "\\'")
+  "Other builtin functions for `perl-ts-mode'.")
 
 (defun perl-ts-fontify-node (node face)
-  "Put FACE on NODE."
+  "Fontify NODE using FACE."
   (and node
        (put-text-property (treesit-node-start node)
                           (treesit-node-end node)
                           'face face)))
 
 (defun perl-ts-fontify-function (node &rest _)
-  "Fontify perl function name at NODE."
+  "Fontify Perl function name at NODE."
   (let ((node-text (treesit-node-text node)))
     (cond
-     ((string-match perl-ts-non-overidable node-text)
+     ((string-match perl-ts-nonoverridable-keywords node-text)
       (perl-ts-fontify-node node 'cperl-nonoverridable-face))
-     ((string-match perl-ts-keywords node-text)
+     ((string-match perl-ts-builtin-functions node-text)
       (perl-ts-fontify-node node 'font-lock-type-face)))))
 
-;; Not using regexes to highlight regexes? Ya know that's heard of
-(defun perl-ts-highlight-regex (node &rest _)
-  "Function that highlights regex ranging from NODE."
+(defun perl-ts-fontify-regex (node &rest _)
+  "Fontify regex at NODE."
   (let ((start (treesit-node-start node))
         (end (treesit-node-end node)))
     ;; To do this most efficiantly, we will go char by char
@@ -172,8 +172,8 @@ Argument STR is either a string, or a list of strings."
            (_ 'font-lock-regexp-face)))
         (forward-char 1)))))
 
-(defun perl-ts-doc-markup (node &rest _)
-  "Markup special markup in NODE constructs for POD."
+(defun perl-ts-fontify-pod (node &rest _)
+  "Fontyfy pod contents at NODE."
   (seq-let (letter content)
       (treesit-node-children node t)
     (put-text-property (treesit-node-start letter)
@@ -194,7 +194,8 @@ Argument STR is either a string, or a list of strings."
                          prop))))
 
 ;; lazy evaluation to derive indent params from cperl-mode
-(defun perl-ts-indent-settings ()
+(defun perl-ts-indent-rules ()
+  "Returns indent rules for `perl-ts-mode'."
   `((perl
      ((parent-is "source_file") column-0 0)
 
@@ -224,7 +225,8 @@ Argument STR is either a string, or a list of strings."
 
      (catch-all parent cperl-continued-statement-offset))))
 
-(defun perl-ts-font-lock ()
+(defun perl-ts-font-lock-rules ()
+  "Returns font-lock rules for `perl-ts-mode'."
   (treesit-font-lock-rules
    :language 'perl
    :feature 'keywords
@@ -273,7 +275,7 @@ Argument STR is either a string, or a list of strings."
      (signature (optional_parameter (scalar) @font-lock-variable-name-face))
      (localization_expression (scalar) @font-lock-variable-name-face))
    :language 'perl
-   :feature 'array
+   :feature 'container
    :override 'keep
    '((arraylen) @cperl-array-face
      (hash_element_expression
@@ -290,16 +292,15 @@ Argument STR is either a string, or a list of strings."
    '((string_content (scalar) @font-lock-variable-name-face
                      (array) @cperl-array-face))
    :language 'perl
-   ;; needed since heredoc end overlaps with string_literal
-   :override t
    :feature 'heredoc
+   :override t
    '([(heredoc_token) (heredoc_end)] @font-lock-constant-face)
    :language 'perl
    :feature 'number
    '((number) @font-lock-number-face)
    :language 'perl
    :feature 'regex-highlighting
-   '((regexp_content) @perl-ts-highlight-regex
+   '((regexp_content) @perl-ts-fontify-regex
      (substitution_regexp
       "s" @cperl-nonoverridable-face)
      [(match_regexp_modifiers)
@@ -334,16 +335,17 @@ Argument STR is either a string, or a list of strings."
      ((plain_paragraph) @font-lock-doc-face))
    :language 'pod
    :feature 'pod
-   '((interior_sequence) @perl-ts-doc-markup)))
+   '((interior_sequence) @perl-ts-fontify-pod)))
 
 (defvar perl-ts-font-lock-feature-list
   '((keywords comment string class pod)
     (declaration core-functions number attributes)
-    (heredoc array interpolated regex-highlighting pod-markup)
-    (special-functions)))
+    (heredoc container interpolated regex-highlighting pod-markup)
+    (special-functions))
+  "Feature tags used in `perl-ts-font-lock-rules'.")
 
 (defun perl-ts-function-name (node)
-  "Highlight the function name at NODE accordingly."
+  "Returns treesit-node for function name at NODE."
   (while (and
           node
           (not (string= "subroutine_declaration_statement"
@@ -353,7 +355,7 @@ Argument STR is either a string, or a list of strings."
        (treesit-node-text (treesit-node-child-by-field-name node "name") t)))
 
 (defun perl-ts-imenu-create-index ()
-  "Creates the imenu index for perl."
+  "Returns imenu index for `perl-ts-mode'."
   (let* ((main "(main)")
          mainn
          (mainp (treesit-node-parent (treesit-node-at 1))))
@@ -443,10 +445,10 @@ Argument STR is either a string, or a list of strings."
      (sentence "command_paragraph")
      (sexp ".*")
      (text "plain_paragraph")))
-  "Thingy Minginy.")
+  "Treesit thing settings for `perl-ts-mode'.")
 
 (defun perl-ts-outline-acceptable (node)
-  "Matches a comment NODE that starts with multiple hashes."
+  "Returns non-nil when comment NODE starts with multiple hashes."
   (let ((gp (treesit-node-parent (treesit-node-parent node))))
     (and (or (not gp)
              (member (treesit-node-type gp)
@@ -456,17 +458,18 @@ Argument STR is either a string, or a list of strings."
            t))))
 
 (defun perl-ts-language-at-point (point)
-  "Return language at POINT."
+  "Returns treesit language tag at POINT."
   (if (string= "pod"
                (treesit-node-type (treesit-node-at point 'perl)))
       'pod
     'perl))
 
 (defun perl-ts-forward-sentence (arg)
-  "`perl-ts-mode' implementation of `forward-sentence-function'.
+  "Move forward to next end of sentence.
+See `forward-sentence' for more details.
 
-ARG is the same as in `forward-sentence'.  This function is a wrapper
-around `treesit-forward-sentence'."
+This function is wrapper around `treesit-forward-sentence'
+which works with `perl-ts-mode'."
   (if (> arg 0)
       (dotimes (_ arg)
         (treesit-forward-sentence 1)
@@ -477,7 +480,9 @@ around `treesit-forward-sentence'."
     (treesit-forward-sentence arg)))
 
 (defun perl-ts-outline-level ()
-  "The function `outline-level' function for `perl-ts-mode'."
+  "Returns outline level at point.
+
+Assume to be used in `perl-ts-mode'."
   (let ((node (treesit-node-at (point) treesit-primary-parser)))
     (pcase (treesit-node-type node)
       ;; pod comment
@@ -492,8 +497,8 @@ around `treesit-forward-sentence'."
       (_ 1))))
 
 (defvar-keymap perl-ts-mode-map
-  :doc "Keymap `for perl-ts-mode'.
-Takes all the relevent commands from `cperl-mode'."
+  :doc "Keymap for `perl-ts-mode'.
+All commands are derived from `cperl-mode'."
   "C-c C-a" 'cperl-toggle-auto-newline
   "C-c C-k" 'cperl-toggle-abbrev
   ;; Doesn't work for some reason
@@ -509,7 +514,7 @@ Takes all the relevent commands from `cperl-mode'."
 (define-derived-mode perl-ts-mode prog-mode "Perl"
   :abbrev-table cperl-mode-abbrev-table
   :syntax-table perl-ts-syntax-table
-  "Major mode for perl powered by tree-sitter."
+  "Major mode for editing perl, powered by tree-sitter."
   (unless (and (treesit-ready-p 'perl)
                (treesit-ready-p 'pod))
     (error "Grammer for perl or pod is not available"))
@@ -543,9 +548,9 @@ Takes all the relevent commands from `cperl-mode'."
   ;; EXTREMLY delicate
   (setq-local font-lock-defaults nil)
   (setq-local treesit-primary-parser (treesit-parser-create 'perl))
-  (setq-local treesit-font-lock-settings (perl-ts-font-lock))
+  (setq-local treesit-font-lock-settings (perl-ts-font-lock-rules))
   (setq-local treesit-font-lock-feature-list perl-ts-font-lock-feature-list)
-  (setq-local treesit-simple-indent-rules (perl-ts-indent-settings))
+  (setq-local treesit-simple-indent-rules (perl-ts-indent-rules))
   (treesit-parser-create 'pod)
   (let ((args '(:host perl
                       :embed perl
