@@ -120,7 +120,7 @@ Argument STR is either a string, or a list of strings."
        "continue crypt dbmopen dump endgrent endhostent endnetent setprotoent"
        "endprotoent endpwent endservent eof exec fcntl flock fork formline"
        "getgrent gethostbyaddr gethostbyname gethostent getlogin getnetbyaddr"
-       "getnetent getppid getpriority getprotobyname getprotobynumber  listen"
+       "getnetent getppid getpriority getprotobyname getprotobynumber listen"
        "getprotoent getpwent getpwnam getservbyname getservbyport getservent"
        "getsockname getsockopt glob gt index ioctl kill lcfirst link push"
        "mkdir msgctl msgget msgrcv msgsnd not open opendir pack pipe read"
@@ -202,14 +202,6 @@ Argument STR is either a string, or a list of strings."
      ((parent-is "binary_expression") standalone-parent cperl-indent-level)
 
      (catch-all parent cperl-continued-statement-offset))))
-
-(defun perl-ts-highlight-hash (node &rest _)
-  "Highlight the perl hash at NODE."
-  (unless (treesit-node-children node)
-    (put-text-property
-     (treesit-node-start node)
-     (treesit-node-end node)
-     'face 'cperl-hash-face)))
 
 (defun perl-ts-doc-markup (node &rest _)
   "Markup special markup in NODE constructs for POD."
@@ -293,7 +285,7 @@ Argument STR is either a string, or a list of strings."
      (slice_container_variable) @cperl-hash-face
      (arraylen) @cperl-array-face)
    :language 'perl
-   :feature 'intorpolated
+   :feature 'interpolated
    :override t
    '((string_content (scalar) @font-lock-variable-name-face
                      (array) @cperl-array-face))
@@ -347,7 +339,7 @@ Argument STR is either a string, or a list of strings."
 (defvar perl-ts-font-lock-feature-list
   '((keywords comment string class pod)
     (declaration core-functions number attributes)
-    (heredoc array intorpolated regex-highlighting pod-markup)
+    (heredoc array interpolated regex-highlighting pod-markup)
     (special-functions)))
 
 (defun perl-ts-function-name (node)
@@ -395,7 +387,8 @@ Argument STR is either a string, or a list of strings."
                (mapcar
                 (lambda (class_node)
                   (let ((cname (treesit-node-text
-                                (treesit-node-child-by-field-name (cdr class_node) "name")
+                                (treesit-node-child-by-field-name
+                                 (cdr class_node) "name")
                                 t)))
                     (mapcar
                      (lambda (node)
@@ -477,8 +470,9 @@ around `treesit-forward-sentence'."
   (if (> arg 0)
       (dotimes (_ arg)
         (treesit-forward-sentence 1)
-        (while-let ((char (buffer-substring-no-properties (point) (+ (point) 1)))
-                    ((member char '(" " "\t" ";"))))
+        (while-let
+            ((char (buffer-substring-no-properties (point) (+ (point) 1)))
+             ((member char '(" " "\t" ";"))))
           (forward-char 1)))
     (treesit-forward-sentence arg)))
 
