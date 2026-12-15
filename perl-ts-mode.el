@@ -275,17 +275,24 @@ STR is string or list of strings."
      (signature (optional_parameter (scalar) @font-lock-variable-name-face))
      (localization_expression (scalar) @font-lock-variable-name-face))
    :language 'perl
+   :feature 'variable
+   '((scalar) @font-lock-variable-name-face
+     (array) @cperl-array-face
+     (hash) @cperl-hash-face)
+   :language 'perl
    :feature 'container
    :override 'keep
    '((arraylen) @cperl-array-face
-     (hash_element_expression
-      (container_variable) @cperl-hash-face)
-     (array_element_expression
-      (container_variable) @cperl-array-face)
-     (hash_element_expression hash: (_)
-                              @cperl-hash-face)
-     (slice_container_variable) @cperl-hash-face
+     (hash_element_expression (container_variable) @cperl-hash-face)
+     (array_element_expression (container_variable) @cperl-array-face)
+     (hash_element_expression hash: (_) @cperl-hash-face)
+     (slice_expression array: (slice_container_variable) @cperl-array-face)
+     (slice_expression hash: (slice_container_variable) @cperl-hash-face)
      (arraylen) @cperl-array-face)
+   :language 'perl
+   :feature 'array-deref
+   :override t
+   '((array (varname (block)) @cperl-array-face))
    :language 'perl
    :feature 'interpolated
    :override t
@@ -340,7 +347,8 @@ STR is string or list of strings."
 (defvar perl-ts-font-lock-feature-list
   '((keywords comment string class pod)
     (declaration core-functions number attributes)
-    (heredoc container interpolated regex-highlighting pod-markup)
+    (heredoc variable container array-deref interpolated
+     regex-highlighting pod-markup)
     (special-functions))
   "Feature tags used in `perl-ts-font-lock-rules'.")
 
