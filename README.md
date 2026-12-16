@@ -30,12 +30,37 @@ It looks the following configuration variables derived from cperl-mode:
 
 To change values, just cutomize them or setq in load-time or in `perl-ts-mode-hook` (not `cperl-mode-hook`).
 
+### Example
+
 ```elisp:init.el
+(defun cperl:common-init ()
+  (setq cperl-indent-level 4)
+  (setq cperl-continued-statement-offset 4)
+  (setq cperl-close-paren-offset -4)
+  ;; Update some face attributes
+  (set-face-attribute 'cperl-array-face nil
+                      :foreground "dodgerblue3"
+                      :background nil
+                      :bold nil)
+  (set-face-attribute 'cperl-hash-face nil
+                      :foreground "red3"
+                      :background nil
+                      :bold nil
+                      :italic nil)
+  (set-face-foreground 'cperl-nonoverridable-face "cadetblue4")
+  )
+
 (add-hook 'perl-ts-mode-hook
   (lambda ()
-    (setq cperl-indent-level 4)
-    (setq cperl-continued-statement-offset 4)
-    (setq cperl-close-paren-offset -4)
+    (cperl:common-init)
+    ))
+
+;; The same config for original cperl-mode
+(add-hook 'cperl-mode-hook
+  (lambda ()
+    (cperl:common-init)
+    ;; Not necessary in perl-ts-mode
+    (setq cperl-indent-parens-as-block t)
     ))
 ```
 
