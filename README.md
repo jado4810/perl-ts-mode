@@ -33,7 +33,7 @@ To change values, just cutomize them or setq in load-time or in `perl-ts-mode-ho
 ### Example
 
 ```elisp:init.el
-(defun cperl:common-init ()
+(defun cperl:common-setup ()
   (setq cperl-indent-level 4)
   (setq cperl-continued-statement-offset 4)
   (setq cperl-close-paren-offset -4)
@@ -52,14 +52,14 @@ To change values, just cutomize them or setq in load-time or in `perl-ts-mode-ho
 
 (add-hook 'perl-ts-mode-hook
   (lambda ()
-    (cperl:common-init)
+    (cperl:common-setup)
     ))
 
 ;; The same config for original cperl-mode
 (add-hook 'cperl-mode-hook
   (lambda ()
-    (cperl:common-init)
-    ;; Not necessary in perl-ts-mode
+    (cperl:common-setup)
+    ;; Not works in perl-ts-mode, but behaves as if set t
     (setq cperl-indent-parens-as-block t)
     ))
 ```
