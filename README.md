@@ -26,7 +26,8 @@ NOTE: It had been forked from [https://hg.sr.ht/~pranshu/perl-ts-mode](https://h
 It looks the following configuration variables derived from cperl-mode:
 * `cperl-indent-level`
 * `cperl-contiued-statement-offset`
-* `cperl-close-paren-offset`
+* `cperl-indent-parens-as-block`
+* `cperl-close-paren-offset` (valid if `cperl-indent-parens-as-block` is nil)
 
 To change values, just cutomize them or setq in load-time or in `perl-ts-mode-hook` (not `cperl-mode-hook`).
 
@@ -34,9 +35,9 @@ To change values, just cutomize them or setq in load-time or in `perl-ts-mode-ho
 
 ```elisp:init.el
 (defun cperl:common-setup ()
+  (setq cperl-indent-parens-as-block t)
   (setq cperl-indent-level 4)
   (setq cperl-continued-statement-offset 4)
-  (setq cperl-close-paren-offset -4)
   ;; Update some face attributes
   (set-face-attribute 'cperl-array-face nil
                       :foreground "dodgerblue3"
@@ -50,18 +51,10 @@ To change values, just cutomize them or setq in load-time or in `perl-ts-mode-ho
   (set-face-foreground 'cperl-nonoverridable-face "cadetblue4")
   )
 
-(add-hook 'perl-ts-mode-hook
-  (lambda ()
-    (cperl:common-setup)
-    ))
+(add-hook 'perl-ts-mode-hook #'cperl:common-setup)
 
 ;; The same config for original cperl-mode
-(add-hook 'cperl-mode-hook
-  (lambda ()
-    (cperl:common-setup)
-    ;; Not works in perl-ts-mode, but behaves as if set t
-    (setq cperl-indent-parens-as-block t)
-    ))
+(add-hook 'cperl-mode-hook #'cperl:common-setup)
 ```
 
 ## For further information
