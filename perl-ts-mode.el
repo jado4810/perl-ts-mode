@@ -578,7 +578,7 @@ All commands are derived from `cperl-mode'."
 ;;;###autoload
 (define-derived-mode perl-ts-mode prog-mode "Perl"
   "Major mode for editing perl, powered by tree-sitter."
-  :group 'cperl
+  :group 'perl-ts
   :abbrev-table cperl-mode-abbrev-table
   :syntax-table perl-ts-mode-syntax-table
 
