@@ -193,37 +193,105 @@ STR is string or list of strings."
                          'face
                          prop))))
 
+(defconst perl-ts-list-block-types
+  '("list_expression" "anonymous_hash_expression" "variable_declaration"
+    "stub_expression" "parenthesized_expression")
+  "Node types for blocked list.")
+
 ;; lazy evaluation to derive indent params from cperl-mode
 (defun perl-ts-indent-rules ()
   "Returns indent rules for `perl-ts-mode'."
   `((perl
      ((parent-is "source_file") column-0 0)
 
+     ((node-is "}") standalone-parent 0)
+
      ;; We want indenting like:
-     ;; my ($a,
-     ;;     $b) = @_
+     ;;
+     ;; my ($a, $b,
+     ;;     $c, $d) = @_
+     ;;
+     ;; my @a = (1, 2,
+     ;;          3, 4);
+     ;;
+     ;; func(1, 2,
+     ;;      3, 4);
+     ;;
+     ;; And if cperl-indent-parens-as-block non-nil:
+     ;;
+     ;; my (
+     ;;   $a, $b
+     ;;   $c, $d
+     ;; ) = @_;
+     ;;
+     ;; my @a = (
+     ;;   1, 2,
+     ;;   3, 4
+     ;; );
+     ;;
+     ;; func(
+     ;;   1, 2,
+     ;;   3, 4
+     ;; );
+     ;;
+     ;; Otherwise:
+     ;;
+     ;; my (
+     ;;     $a, $b
+     ;;     $c, $d
+     ;;    ) = @_;
+     ;;
+     ;; my @a = (
+     ;;          1, 2,
+     ;;          3, 4
+     ;;         );
+     ;;
+     ;; func(
+     ;;      1, 2,
+     ;;      3, 4
+     ;;     );
+
+     ((lambda (node _ _)
+        (and cperl-indent-parens-as-block
+             (string= (treesit-node-type node) ")")))
+      standalone-parent 0)
+
+     ((lambda (node _ _)
+        (and (not cperl-indent-parens-as-block)
+             (string= (treesit-node-type node) ")")))
+      parent
+      (lambda (_ _ _) (1+ cperl-close-paren-offset)))
 
      ((lambda (node parent _)
-        (and (string= "variable_declaration" (treesit-node-type parent))
+        (and (member (treesit-node-type parent) perl-ts-list-block-types)
              (treesit-node-prev-sibling node t)))
       prev-sibling 0)
 
-     ((parent-is "list_expression\\|anonymous_hash_expression") parent 0)
+     ((lambda (_ parent _)
+        (and cperl-indent-parens-as-block
+             (member (treesit-node-type parent) perl-ts-list-block-types)))
+      standalone-parent
+      (lambda (_ _ _) cperl-indent-level))
 
-     ((node-is "}") standalone-parent 0)
-     ((node-is ")") standalone-parent
-      ,(+ cperl-close-paren-offset cperl-indent-level))
+     ((lambda (_ parent _)
+        (and (not cperl-indent-parens-as-block)
+             (member (treesit-node-type parent) perl-ts-list-block-types)))
+      parent 1)
 
      ;; Don't indent.
-     ((parent-is "heredoc_content\\|string_content") (lambda (_ _ bol) bol) 0)
+     ((parent-is "heredoc_content\\|string_content")
+      (lambda (_ _ bol) bol) 0)
 
      ((node-is "'\\|\"") column-0 0)
 
-     ((parent-is "block") standalone-parent cperl-indent-level)
+     ((parent-is "block") standalone-parent
+      (lambda (_ _ _) cperl-indent-level))
 
-     ((parent-is "binary_expression") standalone-parent cperl-indent-level)
+     ((parent-is "binary_expression") standalone-parent
+      (lambda (_ _ _) cperl-indent-level))
 
-     (catch-all parent cperl-continued-statement-offset))))
+     (catch-all parent
+      (lambda (_ _ _) cperl-continued-statement-offset)))))
 
 (defun perl-ts-font-lock-rules ()
   "Returns font-lock rules for `perl-ts-mode'."
