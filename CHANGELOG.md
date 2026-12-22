@@ -1,6 +1,6 @@
 # perl-ts-mode fork - Changelog
 
-## Patch p2
+## Patch p2 (2026-12-23)
 
 * Fix indentation and show `cperl-indent-parens-as-block`
 * Now changing values about indentation have effect immediately
