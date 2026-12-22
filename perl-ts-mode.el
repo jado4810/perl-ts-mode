@@ -325,48 +325,22 @@ See also `treesit-font-lock-level' for more details."
 
      ;; We want indenting like:
      ;;
-     ;; my ($a, $b,
-     ;;     $c, $d) = @_
-     ;;
-     ;; my @a = (1, 2,
-     ;;          3, 4);
-     ;;
-     ;; func(1, 2,
-     ;;      3, 4);
+     ;; my ($a, $b,		my @a = (1, 2,		func(1, 2,
+     ;;     $c, $d) = @_	         3, 4);		     3, 4);
      ;;
      ;; And if cperl-indent-parens-as-block non-nil:
      ;;
-     ;; my (
-     ;;   $a, $b
-     ;;   $c, $d
-     ;; ) = @_;
-     ;;
-     ;; my @a = (
-     ;;   1, 2,
-     ;;   3, 4
-     ;; );
-     ;;
-     ;; func(
-     ;;   1, 2,
-     ;;   3, 4
-     ;; );
+     ;; my (			my @a = (		func(
+     ;;   $a, $b		  1, 2,			  1, 2,
+     ;;   $c, $d		  3, 4			  3, 4
+     ;; ) = @_;			);			);
      ;;
      ;; Otherwise:
      ;;
-     ;; my (
-     ;;     $a, $b
-     ;;     $c, $d
-     ;;    ) = @_;
-     ;;
-     ;; my @a = (
-     ;;          1, 2,
-     ;;          3, 4
-     ;;         );
-     ;;
-     ;; func(
-     ;;      1, 2,
-     ;;      3, 4
-     ;;     );
+     ;; my (			my @a = (		func(
+     ;;     $a, $b		         1, 2,		     1, 2,
+     ;;     $c, $d		         3, 4		     3, 4
+     ;;    ) = @_;		        );		    );
 
      ((lambda (node _ _)
         (and cperl-indent-parens-as-block
