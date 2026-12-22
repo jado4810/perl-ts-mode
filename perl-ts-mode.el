@@ -8,7 +8,7 @@
 ;; Created: 2025, Jan
 ;; Keywords: languages, Perl
 ;; Package-Requires: ((emacs "30.1"))
-;; Version: 1.1.0+p1
+;; Version: 1.1.0+p2
 ;; URL: https://github.com/jado4810/perl-ts-mode
 
 ;; This program is free software; you can redistribute it and/or modify
