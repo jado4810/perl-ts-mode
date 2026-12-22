@@ -356,7 +356,7 @@ See also `treesit-font-lock-level' for more details."
      ((lambda (node parent _)
         (and (member (treesit-node-type parent) perl-ts--list-block-types)
              (treesit-node-prev-sibling node t)))
-      prev-sibling 0)
+      first-sibling 0)
 
      ((lambda (_ parent _)
         (and cperl-indent-parens-as-block
